@@ -15,24 +15,24 @@ Público-alvo (preliminar, a confirmar na etapa de storytelling): gestão de ope
 
 | Nome | Usuário GitHub |
 |---|---|
-| _Nome do integrante 1_ | @usuario1 |
-| _Nome do integrante 2_ | @usuario2 |
-| _Nome do integrante 3_ | @usuario3 |
-| _Nome do integrante 4_ | @usuario4 |
-| _Nome do integrante 5_ | @usuario5 |
+|  João Luccas Marques| @JoaoLu2cas |
+| Matheus Marques Portela | @oPortela |
+| Victor Duarte | @victor-duarte-madaleno |
+| Victor Manoel | @VictorMoraes-PRO |
+
 
 ## Fontes de dados
 
 | # | Papel | Fonte | Publicador | Link | Formato | Data da coleta | Arquivo em `dados/brutos/` |
 |---|---|---|---|---|---|---|---|
-| 1 | **Principal** | Pedidos (`olist_orders_dataset`) | Olist (via Kaggle) | [Kaggle — Brazilian E-Commerce Public Dataset by Olist](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce) | CSV | _AAAA-MM-DD_ | `olist/olist_orders_dataset.csv` |
-| 2 | **Principal** | Avaliações (`olist_order_reviews_dataset`) | Olist (via Kaggle) | mesmo link | CSV | _AAAA-MM-DD_ | `olist/olist_order_reviews_dataset.csv` |
-| 3 | Nova | Itens dos pedidos (`olist_order_items_dataset`) | Olist (via Kaggle) | mesmo link | CSV | _AAAA-MM-DD_ | `olist/olist_order_items_dataset.csv` |
-| 4 | Nova | Produtos (`olist_products_dataset`) | Olist (via Kaggle) | mesmo link | CSV | _AAAA-MM-DD_ | `olist/olist_products_dataset.csv` |
-| 5 | Nova | Clientes (`olist_customers_dataset`) | Olist (via Kaggle) | mesmo link | CSV | _AAAA-MM-DD_ | `olist/olist_customers_dataset.csv` |
-| 6 | Nova | Vendedores (`olist_sellers_dataset`) | Olist (via Kaggle) | mesmo link | CSV | _AAAA-MM-DD_ | `olist/olist_sellers_dataset.csv` |
-| 7 | Nova | Tradução de categorias (`product_category_name_translation`) | Olist (via Kaggle) | mesmo link | CSV | _AAAA-MM-DD_ | `olist/product_category_name_translation.csv` |
-| 8 | Nova · **outro publicador** | API de Localidades — estados (UF → região) | IBGE | [servicodados.ibge.gov.br/api/v1/localidades/estados](https://servicodados.ibge.gov.br/api/v1/localidades/estados) ([documentação](https://servicodados.ibge.gov.br/api/docs/localidades)) | JSON (API) | gravada automaticamente em `ibge_estados_meta.json` | `ibge_estados.json` |
+| 1 | **Principal** | Pedidos (`olist_orders_dataset`) | Olist (via Kaggle) | [Kaggle — Brazilian E-Commerce Public Dataset by Olist](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce) | CSV | 2026-12-03 | `olist/olist_orders_dataset.csv` |
+| 2 | **Principal** | Avaliações (`olist_order_reviews_dataset`) | Olist (via Kaggle) | mesmo link | CSV | 2026-12-03 | `olist/olist_order_reviews_dataset.csv` |
+| 3 | Nova | Itens dos pedidos (`olist_order_items_dataset`) | Olist (via Kaggle) | mesmo link | CSV | 2026-12-03 | `olist/olist_order_items_dataset.csv` |
+| 4 | Nova | Produtos (`olist_products_dataset`) | Olist (via Kaggle) | mesmo link | CSV | 2026-12-03 | `olist/olist_products_dataset.csv` |
+| 5 | Nova | Clientes (`olist_customers_dataset`) | Olist (via Kaggle) | mesmo link | CSV | 2026-12-03 | `olist/olist_customers_dataset.csv` |
+| 6 | Nova | Vendedores (`olist_sellers_dataset`) | Olist (via Kaggle) | mesmo link | CSV | 2026-12-03 | `olist/olist_sellers_dataset.csv` |
+| 7 | Nova | Tradução de categorias (`product_category_name_translation`) | Olist (via Kaggle) | mesmo link | CSV | 2026-12-03 | `olist/product_category_name_translation.csv` |
+| 8 | Nova · **outro publicador** | API de Localidades — estados (UF → região) | IBGE | [servicodados.ibge.gov.br/api/v1/localidades/estados](https://servicodados.ibge.gov.br/api/v1/localidades/estados) ([documentação](https://servicodados.ibge.gov.br/api/docs/localidades)) | JSON (API) | 2026-12-03 (registrada em `ibge_estados_meta.json`) | `ibge_estados.json` |
 
 O dataset do Olist é público e distribuído no Kaggle sob a licença CC BY-NC-SA 4.0. Os dados são reais e anonimizados (nomes de lojas e clientes foram substituídos por códigos).
 
@@ -49,12 +49,26 @@ O dataset do Olist é público e distribuído no Kaggle sob a licença CC BY-NC-
 | vendedores ← IBGE | UF (`seller_state` ↔ `sigla`) | N : 1 |
 | pedidos ← resumo dos itens | `order_id` | 1 : 1 (itens agregados por pedido) |
 
+### Resultado da integração (CP1)
+
+| Junção | Linhas antes → depois | Sem correspondência | Motivo |
+|---|---|---|---|
+| pedidos ← avaliações (`left`) | 99.441 → 99.441 | 768 pedidos sem avaliação | cliente não respondeu a pesquisa |
+| pedidos ← clientes (`left`) | 99.441 → 99.441 | 0 | — |
+| pedidos ← IBGE, UF do cliente (`left`) | 99.441 → 99.441 | 0 | — |
+| itens ← produtos (`left`) | 112.650 → 112.650 | 0 | — |
+| itens ← tradução de categorias (`left`) | 112.650 → 112.650 | 1.627 itens | 1.603 sem categoria no cadastro; 24 de 2 categorias sem tradução |
+| itens ← vendedores e IBGE (`left`) | 112.650 → 112.650 | 0 | — |
+| pedidos ← resumo dos itens (`inner`) | 99.441 → 98.666 | 775 pedidos sem itens | indisponíveis e cancelados |
+
+Tabela final: **95.824 pedidos entregues e avaliados** (96,4% dos pedidos).
+
 O desenho completo do fluxo está em [`docs/diagrama_fluxo.md`](docs/diagrama_fluxo.md) e as colunas da tabela final em [`docs/dicionario_dados.md`](docs/dicionario_dados.md).
 
 ## Como obter os dados
 
 1. Baixe o zip do Kaggle (link acima; é preciso estar logado) e extraia os CSVs em `dados/brutos/olist/`.
-   O arquivo `olist_geolocation_dataset.csv` não é usado e fica fora do repositório (`.gitignore`).
+   Os arquivos `olist_geolocation_dataset.csv` e `olist_order_payments_dataset.csv` não são usados e ficam fora do repositório (`.gitignore`).
 2. A tabela do IBGE é baixada pelo próprio notebook 01 na primeira execução e guardada em `dados/brutos/ibge_estados.json`, junto com a data da coleta. Nas execuções seguintes, o notebook lê o arquivo salvo (para baixar de novo, use `ATUALIZAR_API = True`).
 
 ## Como rodar
@@ -98,7 +112,7 @@ projeto-grupo03/
 
 ## Andamento
 
-- [x] CP1 (Semana 16): fontes definidas e primeiro merge validado
+- [x] CP1 (Semana 16): fontes definidas, extraídas e integradas; todas as junções validadas (`notebooks/01_extracao_integracao.ipynb`)
 - [ ] CP2 (Semana 17): banco SQLite e consultas
 - [ ] CP3 (Semana 18): perguntas, hipóteses e rascunho do painel
 - [ ] Entrega final (Semana 19): resumo executivo, slides e vídeo do pitch

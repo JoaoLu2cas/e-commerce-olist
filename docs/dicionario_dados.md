@@ -6,7 +6,7 @@ Gerado automaticamente pelo notebook `01_extracao_integracao.ipynb` (seção 9).
 
 **Granularidade:** uma linha por pedido **entregue e avaliado**. Chave: `order_id`.
 
-**Linhas e colunas:** atualizadas automaticamente quando o notebook 01 roda com os dados completos.
+**Linhas:** 95.824 · **Colunas:** 41
 
 | coluna | tipo | origem | descrição |
 |---|---|---|---|
@@ -37,7 +37,7 @@ Gerado automaticamente pelo notebook `01_extracao_integracao.ipynb` (seção 9).
 | `valor_produtos` | decimal | calculada · itens | Soma dos preços dos itens, em R$. |
 | `valor_frete` | decimal | calculada · itens | Soma do frete dos itens, em R$. |
 | `frete_pct` | decimal | calculada · itens | Participação do frete no valor total (frete / (produtos + frete)). |
-| `peso_total_g` | inteiro | calculada · produtos | Soma do peso dos produtos do pedido, em gramas. |
+| `peso_total_g` | decimal | calculada · produtos | Soma do peso dos produtos do pedido, em gramas. |
 | `categoria_principal` | texto | Olist · produtos | Categoria (em português) do item mais caro do pedido; 'sem_categoria' quando ausente. |
 | `categoria_en_principal` | texto | Olist · produtos + tradução | Categoria principal em inglês (tabela de tradução do Olist). |
 | `seller_id_principal` | texto | Olist · itens | Vendedor do item mais caro do pedido. |
