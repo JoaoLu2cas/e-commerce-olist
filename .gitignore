@@ -1,0 +1,9 @@
+# ambiente
+.venv/
+__pycache__/
+.ipynb_checkpoints/
+.DS_Store
+
+# arquivo do Olist que o projeto não usa (grande)
+dados/brutos/olist/olist_geolocation_dataset.csv
+dados/brutos/*.zip

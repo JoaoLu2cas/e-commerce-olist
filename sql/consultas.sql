@@ -1,0 +1,2 @@
+-- Projeto Final — Grupo 03 · E-commerce (Olist)
+-- Consultas SQL comentadas (SQLite) — serão escritas na etapa do CP2 (notebook 02_etl_sql.ipynb).
