@@ -86,6 +86,42 @@ Rode os notebooks na ordem, cada um com **Kernel → Restart & Run All**:
 2. `notebooks/02_etl_sql.ipynb`: carga no SQLite (`dados/projeto.db`) e consultas *(CP2)*
 3. `notebooks/03_eda_visualizacao.ipynb`: perguntas, hipóteses, gráficos e painel *(CP3)*
 
+## CP2 — Banco SQLite e primeiras consultas
+
+O notebook `02_etl_sql.ipynb` carrega os sete CSVs tratados com `sqlite3` e
+`DataFrame.to_sql`, usando os nomes e tipos explícitos de `sql/esquemas.json`.
+IDs, CEPs e datas ISO ficam como `TEXT`, booleanos como `INTEGER` (0/1),
+ausências como `NULL` e medidas como `REAL`. Índices únicos protegem as chaves;
+as relações entre tabelas são auditadas na carga (não são constraints FOREIGN KEY).
+
+As **seis consultas comentadas** em [`sql/consultas.sql`](sql/consultas.sql)
+são executadas diretamente pelo notebook: status, atraso versus avaliação,
+estados (**JOIN de três tabelas**), evolução mensal, categorias e qualidade
+(nulos, duplicidades e chaves sem par). As saídas ficam salvas no notebook.
+
+O banco gerado tem **124,26 MB**, acima dos 100 MB do enunciado. Por isso,
+`dados/projeto.db` fica fora do Git e a entrega inclui o
+[`script gerador`](scripts/gerar_banco.py), os CSVs e o esquema. Após instalar
+`requirements.txt`, execute na raiz:
+
+```bash
+python scripts/gerar_banco.py
+```
+
+O comando recria `dados/projeto.db`, valida contagens, tipos, valores e relações,
+executa `PRAGMA integrity_check` e imprime as seis consultas. A reexecução não
+acumula registros. O notebook 02 usa essa mesma implementação.
+
+Checklist CP2:
+
+- [x] Notebooks 01 e 02 executados do início ao fim, sem erros.
+- [x] Consultas comentadas e conferência dos resultados com Pandas.
+- [x] Dados tratados salvos em `dados/tratados/`.
+- [x] Script para reproduzir o banco acima de 100 MB.
+
+Repositório para entrega: [JoaoLu2cas/e-commerce-olist](https://github.com/JoaoLu2cas/e-commerce-olist).
+As alterações locais devem ser commitadas e enviadas antes de entregar o link.
+
 ## Estrutura
 
 ```
@@ -113,7 +149,7 @@ projeto-grupo03/
 ## Andamento
 
 - [x] CP1 (Semana 16): fontes definidas, extraídas e integradas; todas as junções validadas (`notebooks/01_extracao_integracao.ipynb`)
-- [ ] CP2 (Semana 17): banco SQLite e consultas
+- [x] CP2 (Semana 17): banco SQLite e consultas
 - [ ] CP3 (Semana 18): perguntas, hipóteses e rascunho do painel
 - [ ] Entrega final (Semana 19): resumo executivo, slides e vídeo do pitch
 
