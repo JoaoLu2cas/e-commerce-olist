@@ -1,5 +1,11 @@
 # ambiente
 .venv/
+.cp2_deps/
+.jupyter_runtime/
+
+# CP2: banco de 124 MB; reproduzir com python scripts/gerar_banco.py
+dados/projeto.db
+dados/projeto.tmp.db
 __pycache__/
 .ipynb_checkpoints/
 .DS_Store
