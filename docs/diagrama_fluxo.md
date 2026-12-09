@@ -25,9 +25,17 @@ flowchart LR
 
     subgraph L["Carregar"]
         F["pedidos_analise.csv<br/>1 linha por pedido entregue e avaliado"]
-        FI["itens_analise.csv"]
+        FI["fato_itens.csv"]
+        FP["fato_pedidos.csv<br/>todos os pedidos enriquecidos"]
         D["dim_clientes, dim_produtos,<br/>dim_vendedores, dim_uf"]
-        DB[("projeto.db<br/>(SQLite, CP2)")]
+        DB[("projeto.db<br/>SQLite, 7 tabelas e 10 consultas")]
+    end
+
+    subgraph V["Analisar e comunicar"]
+        VW["VIEW vw_painel_pedidos"]
+        EDA["Notebook 03<br/>perguntas, hipóteses e análises"]
+        PNG["figuras/<br/>8 gráficos, antes/depois e painel final"]
+        PDF["Resumo executivo e slides em PDF"]
     end
 
     R --> R1
@@ -45,6 +53,7 @@ flowchart LR
     G -. valida .-> U
     P1 --> A
     PC -- "inner por order_id<br/>+ filtro: entregue e avaliado" --> F
+    PC --> FP
     A --> F
     P1 --> FI
     C --> D
@@ -53,7 +62,13 @@ flowchart LR
     G --> D
     F --> DB
     FI --> DB
+    FP --> DB
     D --> DB
+    DB --> VW
+    VW --> EDA
+    EDA --> PNG
+    PNG --> PDF
+    VW --> PDF
 ```
 
 **Legenda das junções**
