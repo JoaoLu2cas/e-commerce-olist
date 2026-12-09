@@ -9,7 +9,9 @@
 
 **Pergunta-guia:** *O atraso na entrega derruba a nota da avaliação? Em quais estados e categorias?*
 
-Público-alvo (preliminar, a confirmar na etapa de storytelling): gestão de operações e logística do marketplace, que decide onde investir para reduzir atrasos.
+Público-alvo: gestão de operações e logística do marketplace, que prioriza investigações de atraso e acompanha a experiência do cliente.
+
+**Big Idea (versão CP3):** entregas atrasadas concentram avaliações piores; acompanhar frequência e gravidade dos atrasos por região pode orientar investigações operacionais. Os resultados mostram associação, sem estimar o efeito causal de uma intervenção.
 
 ## Integrantes
 
@@ -94,10 +96,14 @@ IDs, CEPs e datas ISO ficam como `TEXT`, booleanos como `INTEGER` (0/1),
 ausências como `NULL` e medidas como `REAL`. Índices únicos protegem as chaves;
 as relações entre tabelas são auditadas na carga (não são constraints FOREIGN KEY).
 
-As **seis consultas comentadas** em [`sql/consultas.sql`](sql/consultas.sql)
+As **dez consultas comentadas** em [`sql/consultas.sql`](sql/consultas.sql)
 são executadas diretamente pelo notebook: status, atraso versus avaliação,
 estados (**JOIN de três tabelas**), evolução mensal, categorias e qualidade
-(nulos, duplicidades e chaves sem par). As saídas ficam salvas no notebook.
+(nulos, duplicidades e chaves sem par). No CP3, foram acrescentados CTE,
+subconsulta, HAVING, CASE, filtros e funções de data. A matriz de cobertura
+está no notebook 02. A VIEW final `vw_painel_pedidos`, definida em
+[`sql/view_final.sql`](sql/view_final.sql), alimenta o notebook 03.
+As saídas e a conferência com Pandas ficam salvas no notebook.
 
 O banco gerado tem **124,26 MB**, acima dos 100 MB do enunciado. Por isso,
 `dados/projeto.db` fica fora do Git e a entrega inclui o
@@ -109,7 +115,7 @@ python scripts/gerar_banco.py
 ```
 
 O comando recria `dados/projeto.db`, valida contagens, tipos, valores e relações,
-executa `PRAGMA integrity_check` e imprime as seis consultas. A reexecução não
+executa `PRAGMA integrity_check`, cria a VIEW final e imprime as dez consultas. A reexecução não
 acumula registros. O notebook 02 usa essa mesma implementação.
 
 Checklist CP2:
@@ -121,6 +127,40 @@ Checklist CP2:
 
 Repositório para entrega: [JoaoLu2cas/e-commerce-olist](https://github.com/JoaoLu2cas/e-commerce-olist).
 As alterações locais devem ser commitadas e enviadas antes de entregar o link.
+
+## CP3 — Perguntas, hipóteses e painel exploratório
+
+O [`notebook 03`](notebooks/03_eda_visualizacao.ipynb) apresenta as cinco perguntas
+e seus critérios antes dos resultados, público-alvo, Big Idea, análises
+univariadas e bivariadas e status provisórios:
+
+| Hipótese | Resultado provisório |
+|---|---|
+| Nota 5 representa mais da metade dos pedidos | Confirmada: 59,2% |
+| Atrasados recebem nota média menor | Confirmada: 2,27 contra 4,29 no prazo |
+| A nota cai estritamente em cada faixa de atraso | Refutada: 1,67 em 8–14 dias e 1,72 em 15+ dias |
+| Nordeste tem mais atraso proporcionalmente que Sudeste | Confirmada: 12,49% contra 6,01% |
+| Cliente e vendedor principal na mesma UF têm menos atraso | Confirmada: 4,46% contra 7,89% em UFs diferentes |
+
+“Confirmada” é um status descritivo desta amostra, não um teste causal.
+A base tem 95.824 pedidos entregues e avaliados; não inclui todos os pedidos
+do marketplace. O notebook também compara as notas excluindo respostas
+anteriores à entrega e discute limites de seleção e composição dos grupos.
+
+Foram exportados cinco gráficos individuais e um painel em `figuras/`,
+com títulos conclusivos, eixos com unidades e fonte dos dados:
+
+![Rascunho do painel CP3](figuras/06_painel_rascunho.png)
+
+Para reproduzir: execute **01 → 02 → 03**, do início ao fim. O notebook 02
+recria o banco e a VIEW; o notebook 03 regenera os seis PNGs.
+
+- [x] Três notebooks executados integralmente sem erro.
+- [x] Dez consultas SQL, VIEW final e conferência com Pandas.
+- [x] Cinco perguntas e hipóteses com status provisórios.
+- [x] Análises com conclusões numéricas e painel com quatro gráficos.
+- [x] PNGs com fonte, títulos e eixos identificados.
+- [x] Público-alvo e Big Idea no notebook 03.
 
 ## Estrutura
 
@@ -150,7 +190,7 @@ projeto-grupo03/
 
 - [x] CP1 (Semana 16): fontes definidas, extraídas e integradas; todas as junções validadas (`notebooks/01_extracao_integracao.ipynb`)
 - [x] CP2 (Semana 17): banco SQLite e consultas
-- [ ] CP3 (Semana 18): perguntas, hipóteses e rascunho do painel
+- [x] CP3 (Semana 18): perguntas, hipóteses e rascunho do painel
 - [ ] Entrega final (Semana 19): resumo executivo, slides e vídeo do pitch
 
 ## Pitch
