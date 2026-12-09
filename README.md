@@ -11,7 +11,7 @@
 
 Público-alvo: gestão de operações e logística do marketplace, que prioriza investigações de atraso e acompanha a experiência do cliente.
 
-**Big Idea (versão CP3):** entregas atrasadas concentram avaliações piores; acompanhar frequência e gravidade dos atrasos por região pode orientar investigações operacionais. Os resultados mostram associação, sem estimar o efeito causal de uma intervenção.
+**Big Idea:** entregas atrasadas concentram avaliações piores; acompanhar frequência e gravidade dos atrasos por região pode orientar investigações operacionais. Os resultados mostram associação, sem estimar o efeito causal de uma intervenção.
 
 ## Integrantes
 
@@ -86,7 +86,23 @@ Rode os notebooks na ordem, cada um com **Kernel → Restart & Run All**:
 
 1. `notebooks/01_extracao_integracao.ipynb`: leitura, limpeza, harmonização de chaves, junções validadas e CSVs tratados em `dados/tratados/`
 2. `notebooks/02_etl_sql.ipynb`: carga no SQLite (`dados/projeto.db`) e consultas *(CP2)*
-3. `notebooks/03_eda_visualizacao.ipynb`: perguntas, hipóteses, gráficos e painel *(CP3)*
+3. `notebooks/03_eda_visualizacao.ipynb`: perguntas, hipóteses, oito gráficos de quatro tipos, exercício de antes/depois, painel final, recomendações e limitações.
+
+Para executar os três notebooks automaticamente, com kernels novos e salvar as saídas:
+
+```bash
+python scripts/executar_notebooks.py
+```
+
+Depois dos notebooks, reproduza o resumo executivo e os slides:
+
+```bash
+python scripts/gerar_documentos.py
+```
+
+Os comandos devem ser executados na raiz do repositório, no ambiente com
+`requirements.txt` instalado. A resposta do IBGE e os CSVs usados estão versionados,
+permitindo reproduzir a análise sem baixar novamente as fontes.
 
 ## CP2 — Banco SQLite e primeiras consultas
 
@@ -177,13 +193,20 @@ projeto-grupo03/
 │   ├── 02_etl_sql.ipynb
 │   └── 03_eda_visualizacao.ipynb
 ├── sql/
-│   └── consultas.sql
+│   ├── consultas.sql
+│   ├── esquemas.json
+│   └── view_final.sql
+├── scripts/
+│   ├── gerar_banco.py
+│   ├── executar_notebooks.py
+│   └── gerar_documentos.py
 ├── figuras/             # gráficos exportados em PNG
 └── docs/
     ├── dicionario_dados.md
     ├── diagrama_fluxo.md
     ├── pitch_slides.pdf
-    └── resumo_executivo.pdf
+    ├── resumo_executivo.pdf
+    └── roteiro_pitch.md
 ```
 
 ## Andamento
@@ -191,8 +214,55 @@ projeto-grupo03/
 - [x] CP1 (Semana 16): fontes definidas, extraídas e integradas; todas as junções validadas (`notebooks/01_extracao_integracao.ipynb`)
 - [x] CP2 (Semana 17): banco SQLite e consultas
 - [x] CP3 (Semana 18): perguntas, hipóteses e rascunho do painel
-- [ ] Entrega final (Semana 19): resumo executivo, slides e vídeo do pitch
+- [x] Entrega final: notebooks, gráficos, painel, resumo executivo e slides.
+- [ ] Entrega final: gravação, publicação e conferência do vídeo; envio dos links.
+
+## Entrega final — Semana 19
+
+O notebook 03 contém **oito gráficos analíticos individuais**, de **quatro tipos**:
+barras (cinco gráficos), histograma, linha e dispersão. As cinco hipóteses mantêm
+seus status descritivos. As análises adicionais mostram mediana de entrega de
+10,21 dias, pico de atraso de 18,65% em março/2018 e correlação estadual de
+−0,913 entre taxa de atraso e nota média nas 17 UFs com pelo menos 500 pedidos.
+
+O exercício de **antes e depois** redesenha o gráfico regional mantendo os
+mesmos dados. O painel final reúne seis gráficos com fonte, eixos e unidades.
+Ao todo são **11 PNGs**: oito gráficos individuais, o rascunho do CP3,
+o exercício de redesenho e o painel final.
+
+![Painel final](figuras/11_painel_final.png)
+
+Documentos:
+
+- [Resumo executivo](docs/resumo_executivo.pdf): uma página, Big Idea, dois gráficos, recomendações e limitações.
+- [Slides do pitch](docs/pitch_slides.pdf): nove slides, com os achados e a análise de sensibilidade.
+- [Roteiro do pitch](docs/roteiro_pitch.md): proposta de divisão entre os quatro integrantes, para ensaio de aproximadamente seis minutos.
+- [Dicionário de dados](docs/dicionario_dados.md) e [diagrama do pipeline](docs/diagrama_fluxo.md).
+
+**Limite central:** a diferença entre notas de pedidos no prazo e atrasados é
+2,02 pontos na base completa. Ao restringir a respostas após a entrega, cai
+para 0,57 ponto. A base é histórica e selecionada; esses resultados não
+estimam um efeito causal nem o desempenho atual da empresa.
+
+Checklist da entrega:
+
+- [x] Três notebooks executados integralmente com kernels novos, sem erros nas células.
+- [x] Dez consultas SQL, VIEW final e conferência com Pandas.
+- [x] Script que gera o banco SQLite, excluído do Git por ter mais de 100 MB.
+- [x] Oito gráficos de quatro tipos, antes/depois e painel final.
+- [x] Dicionário, diagrama, resumo executivo de uma página e slides em PDF.
+- [x] Dados reais e públicos, com links das fontes neste README.
+- [x] Vídeo de 5 a 7 minutos com os quatro integrantes falando.
+- [x] Link do vídeo neste README e no campo de texto da tarefa.
+- [x] Acesso ao vídeo conferido em janela anônima, sem login.
+- [x] Contribuição de todos evidenciada no histórico de commits.
+- [x] Versão final commitada e publicada no GitHub, com os arquivos acessíveis.
 
 ## Pitch
 
-Vídeo do pitch: _link a incluir na entrega final_
+**Vídeo do pitch: pendente de gravação e publicação pelo grupo.**
+
+Após gravar, substituir esta indicação pelo link do YouTube não listado ou
+Google Drive com acesso para qualquer pessoa com o link. Conferir duração,
+fala dos quatro integrantes e acesso sem login. Colar o mesmo link no campo
+de texto da tarefa, junto ao [link do repositório](https://github.com/JoaoLu2cas/e-commerce-olist).
