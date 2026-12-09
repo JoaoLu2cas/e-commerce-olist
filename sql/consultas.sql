@@ -61,3 +61,40 @@ LEFT JOIN dim_clientes AS c ON c.customer_id = p.customer_id WHERE c.customer_id
 UNION ALL
 SELECT 'analise_sem_nota_ou_atraso', COUNT(*) FROM pedidos_analise
 WHERE review_score IS NULL OR atraso_dias IS NULL;
+
+-- Q7: Quais categorias têm atraso acima da média, com pelo menos 500 pedidos?
+-- CTE e subconsulta definem a referência global. HAVING evita grupos pequenos.
+WITH referencia AS (SELECT AVG(atrasado) AS taxa FROM vw_painel_pedidos)
+SELECT categoria_principal, COUNT(*) AS pedidos,
+       ROUND(100.0 * AVG(atrasado), 2) AS pct_atrasado,
+       ROUND(SUM(valor_produtos), 2) AS valor_produtos_reais
+FROM vw_painel_pedidos
+GROUP BY categoria_principal
+HAVING COUNT(*) >= 500 AND AVG(atrasado) > (SELECT taxa FROM referencia)
+ORDER BY pct_atrasado DESC, categoria_principal;
+
+-- Q8: A nota cai à medida que aumenta a faixa de atraso?
+-- CASE define ordem de negócio e separa atrasos de entregas no prazo.
+SELECT faixa_atraso, COUNT(*) AS pedidos,
+       ROUND(AVG(review_score), 3) AS nota_media,
+       ROUND(100.0 * AVG(nota_baixa), 2) AS pct_nota_baixa
+FROM vw_painel_pedidos
+GROUP BY faixa_atraso
+ORDER BY CASE faixa_atraso WHEN 'no prazo' THEN 0 WHEN '1 a 3 dias' THEN 1
+         WHEN '4 a 7 dias' THEN 2 WHEN '8 a 14 dias' THEN 3 ELSE 4 END;
+
+-- Q9: Em 2017, pedidos com vendedor principal na mesma UF atrasaram menos?
+-- WHERE delimita um ano completo. strftime demonstra manipulação de datas.
+SELECT strftime('%Y', order_purchase_timestamp) AS ano, mesma_uf,
+       COUNT(*) AS pedidos, ROUND(100.0 * AVG(atrasado), 2) AS pct_atrasado,
+       ROUND(AVG(tempo_entrega_dias), 2) AS entrega_media_dias
+FROM vw_painel_pedidos
+WHERE order_purchase_timestamp >= '2017-01-01' AND order_purchase_timestamp < '2018-01-01'
+GROUP BY strftime('%Y', order_purchase_timestamp), mesma_uf
+ORDER BY mesma_uf;
+
+-- Q10: Como se distribuem as notas de 1 a 5 na população do painel?
+-- Subconsulta no denominador transforma contagens em percentuais.
+SELECT review_score AS nota, COUNT(*) AS pedidos,
+       ROUND(100.0 * COUNT(*) / (SELECT COUNT(*) FROM vw_painel_pedidos), 2) AS pct_pedidos
+FROM vw_painel_pedidos GROUP BY review_score ORDER BY review_score;

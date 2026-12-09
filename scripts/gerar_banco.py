@@ -71,6 +71,8 @@ def carregar_banco(tabelas, destino=RAIZ / 'dados' / 'projeto.db'):
                 sql = (f'SELECT COUNT(*) FROM {filha} AS f LEFT JOIN {pai} AS p '
                        f'ON f.{fk} = p.{pk} WHERE p.{pk} IS NULL')
                 assert con.execute(sql).fetchone()[0] == 0
+            con.executescript((RAIZ / 'sql' / 'view_final.sql').read_text(encoding='utf-8'))
+            assert con.execute('SELECT COUNT(*) FROM vw_painel_pedidos').fetchone()[0] == len(tabelas['pedidos_analise'])
             assert con.execute('PRAGMA integrity_check').fetchone()[0] == 'ok'
     finally:
         con.close()
